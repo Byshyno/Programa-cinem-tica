@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cinemática Analítica</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1a1a2e;display:flex;justify-content:center;padding:30px 16px;min-height:100vh;font-family:system-ui,-apple-system,sans-serif}
+.app{width:100%;max-width:780px;background:#120D1F;border-radius:12px;overflow:hidden;min-height:500px;border:1px solid #2D1F4E}
+.topbar{background:#0C0918;border-bottom:1px solid #2D1F4E;padding:14px 20px;display:flex;align-items:center;gap:14px}
+.topbar-title{color:#EDE8FF;font-size:16px;font-weight:500;letter-spacing:0.02em}
+.topbar-sub{color:#7A5FA8;font-size:12px}
+.logo-box{width:34px;height:34px;background:#534AB7;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-box svg{width:20px;height:20px;fill:none;stroke:#AFA9EC;stroke-width:2}
+.layout{display:grid;grid-template-columns:180px 1fr;min-height:460px}
+.sidebar{background:#0C0918;border-right:1px solid #2D1F4E;padding:16px 0}
+.nav-label{font-size:10px;color:#4A3570;letter-spacing:0.1em;text-transform:uppercase;padding:0 20px;margin-bottom:6px;font-weight:500}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 14px;cursor:pointer;font-size:13px;color:#9B85C8;transition:all 0.15s;border:none;background:transparent;width:100%;text-align:left;border-left:3px solid transparent}
+.nav-item:hover{background:#1A1030;color:#CECBF6}
+.nav-item.active{background:#2D1F4E;color:#CECBF6;border-left:3px solid #7F77DD}
+.nav-item svg{width:14px;height:14px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2}
+.nav-divider{height:1px;background:#2D1F4E;margin:10px 0}
+.nav-section{margin-bottom:4px}
+.main{padding:20px;background:#120D1F;overflow-y:auto}
+.panel{display:none}
+.panel.active{display:block}
+.panel-title{font-size:17px;font-weight:500;color:#EDE8FF;margin-bottom:4px}
+.panel-desc{font-size:12px;color:#7A5FA8;margin-bottom:18px}
+.card{background:#1A1030;border:1px solid #2D1F4E;border-radius:10px;padding:16px;margin-bottom:14px}
+.card-title{font-size:11px;color:#7F77DD;text-transform:uppercase;letter-spacing:0.08em;font-weight:500;margin-bottom:12px}
+label{font-size:12px;color:#9B85C8;display:block;margin-bottom:5px}
+select,input[type="number"]{width:100%;background:#0C0918;border:1px solid #2D1F4E;border-radius:7px;color:#D4C8F0;font-size:13px;padding:8px 10px;margin-bottom:12px;outline:none;transition:border 0.15s}
+select:focus,input[type="number"]:focus{border-color:#7F77DD}
+select option{background:#0C0918}
+.row2{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start}
+.unit-sel{width:90px;margin-bottom:0}
+.btn-calc{width:100%;padding:10px;background:#534AB7;border:none;border-radius:8px;color:#EDE8FF;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.15s;letter-spacing:0.02em}
+.btn-calc:hover{background:#7F77DD;color:#fff}
+.btn-calc:active{transform:scale(0.99)}
+.result-box{background:#1A0D2E;border:1px solid #534AB7;border-radius:8px;padding:12px 14px;margin-top:12px;display:none}
+.result-label{font-size:11px;color:#7F77DD;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px}
+.result-val{font-size:20px;font-weight:500;color:#AFA9EC}
+.error-box{background:#2A0D1A;border:1px solid #8C2D5A;border-radius:8px;padding:12px 14px;margin-top:12px;display:none;font-size:13px;color:#ED93B1}
+.optional-tag{font-size:10px;background:#2D1F4E;color:#7A5FA8;border-radius:4px;padding:1px 5px;margin-left:5px}
+.formula-box{background:#0C0918;border:1px solid #2D1F4E;border-radius:8px;padding:10px 14px;margin-bottom:14px}
+.formula-text{font-family:monospace;font-size:13px;color:#AFA9EC}
+.formula-desc{font-size:11px;color:#4A3570;margin-top:3px}
+.badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:4px;font-weight:500;margin-left:6px;background:#2D1F4E;color:#AFA9EC}
+@media(max-width:520px){.layout{grid-template-columns:1fr}.sidebar{border-right:none;border-bottom:1px solid #2D1F4E;padding:10px 0;display:flex;flex-wrap:wrap;gap:4px;padding:8px}.nav-label{display:none}.nav-item{width:auto;padding:6px 12px;border-radius:6px;border-left:none}.nav-item.active{border-left:none;border-bottom:2px solid #7F77DD}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="logo-box">
+      <svg viewBox="0 0 24 24"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg>
+    </div>
+    <div>
+      <div class="topbar-title">Cinemática Analítica</div>
+      <div class="topbar-sub">Conversor · MRU · MRUV</div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="sidebar">
+      <div class="nav-section">
+        <div class="nav-label">Herramientas</div>
+        <button class="nav-item active" onclick="switchPanel('conv',this)">
+          <svg viewBox="0 0 24 24"><path d="M7 16V4m0 0L3 8m4-4 4 4M17 8v12m0 0 4-4m-4 4-4-4"/></svg>
+          Conversiones
+        </button>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-label">Cinemática</div>
+        <button class="nav-item" onclick="switchPanel('mru',this)">
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M5 12l4-4M5 12l4 4"/></svg>
+          MRU
+        </button>
+        <button class="nav-item" onclick="switchPanel('mruv',this)">
+          <svg viewBox="0 0 24 24"><path d="M3 17l4-8 4 4 4-8 4 5"/></svg>
+          MRUV
+        </button>
+      </div>
+    </div>
+
+    <div class="main">
+
+      <!-- CONVERSIONES -->
+      <div id="panel-conv" class="panel active">
+        <div class="panel-title">Conversor de unidades <span class="badge">24 conversiones</span></div>
+        <div class="panel-desc">Distancia · Velocidad · Tiempo · Aceleración</div>
+        <div class="card">
+          <div class="card-title">Seleccionar conversión</div>
+          <label>Tipo</label>
+          <select id="c-tipo" onchange="updateConvLabel()">
+            <optgroup label="Distancia">
+              <option value="1">Metros → Kilómetros</option>
+              <option value="2">Kilómetros → Metros</option>
+              <option value="11">Millas → Metros</option>
+              <option value="12">Millas → Kilómetros</option>
+              <option value="13">Kilómetros → Millas</option>
+              <option value="14">Metros → Millas</option>
+              <option value="15">Pies → Metros</option>
+              <option value="20">Metros → Pies</option>
+            </optgroup>
+            <optgroup label="Velocidad">
+              <option value="3">Km/h → m/s</option>
+              <option value="4">m/s → Km/h</option>
+              <option value="16">Millas/h → m/s</option>
+              <option value="17">Pies/s → m/s</option>
+              <option value="21">Millas/h → Km/h</option>
+              <option value="22">Pies/s → Km/h</option>
+              <option value="23">Km/h → Millas/h</option>
+              <option value="24">Km/h → Pies/s</option>
+            </optgroup>
+            <optgroup label="Tiempo">
+              <option value="5">Horas → Segundos</option>
+              <option value="6">Segundos → Horas</option>
+              <option value="7">Horas → Minutos</option>
+              <option value="8">Minutos → Horas</option>
+              <option value="9">Minutos → Segundos</option>
+              <option value="10">Segundos → Minutos</option>
+            </optgroup>
+            <optgroup label="Aceleración">
+              <option value="18">Pies/s² → m/s²</option>
+              <option value="19">m/s² → Pies/s²</option>
+            </optgroup>
+          </select>
+          <label id="c-label">Valor en metros (m)</label>
+          <input type="number" id="c-val" placeholder="Ej: 100" step="any">
+          <button class="btn-calc" onclick="doConv()">Convertir</button>
+          <div class="result-box" id="c-res"><div class="result-label">Resultado</div><div class="result-val" id="c-res-val">—</div></div>
+          <div class="error-box" id="c-err"></div>
+        </div>
+      </div>
+
+      <!-- MRU -->
+      <div id="panel-mru" class="panel">
+        <div class="panel-title">Movimiento Rectilíneo Uniforme <span class="badge">MRU</span></div>
+        <div class="panel-desc">Velocidad constante · sin aceleración</div>
+        <div class="formula-box">
+          <div class="formula-text" id="mru-formula">d = v × t</div>
+          <div class="formula-desc" id="mru-formula-desc">distancia = velocidad × tiempo</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Calcular</div>
+          <label>Variable a calcular</label>
+          <select id="mru-calc" onchange="buildMRU()">
+            <option value="des">Desplazamiento (Δx)</option>
+            <option value="tiem">Tiempo (t)</option>
+            <option value="vel">Velocidad (v)</option>
+            <option value="dist">Distancia (d)</option>
+          </select>
+          <div id="mru-fields"></div>
+          <button class="btn-calc" onclick="doMRU()">Calcular</button>
+          <div class="result-box" id="mru-res"><div class="result-label">Resultado</div><div class="result-val" id="mru-res-val">—</div></div>
+          <div class="error-box" id="mru-err"></div>
+        </div>
+      </div>
+
+      <!-- MRUV -->
+      <div id="panel-mruv" class="panel">
+        <div class="panel-title">Movimiento Rect. Unif. Variado <span class="badge">MRUV</span></div>
+        <div class="panel-desc">Aceleración constante · ecuaciones cinemáticas</div>
+        <div class="formula-box">
+          <div class="formula-text" id="mruv-formula">vf = vi + a·t</div>
+          <div class="formula-desc" id="mruv-formula-desc">velocidad final = inicial + aceleración × tiempo</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Calcular</div>
+          <label>Variable a calcular</label>
+          <select id="mruv-calc" onchange="buildMRUV()">
+            <option value="dist">Distancia (d)</option>
+            <option value="tiem">Tiempo (t)</option>
+            <option value="vf">Velocidad final (vf)</option>
+            <option value="vi">Velocidad inicial (vi)</option>
+            <option value="acel">Aceleración (a)</option>
+          </select>
+          <div id="mruv-fields"></div>
+          <button class="btn-calc" onclick="doMRUV()">Calcular</button>
+          <div class="result-box" id="mruv-res"><div class="result-label">Resultado</div><div class="result-val" id="mruv-res-val">—</div></div>
+          <div class="error-box" id="mruv-err"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function r2(v){return Math.round(v*100)/100}
+function r4(v){return Math.round(v*10000)/10000}
+
+const convMap={
+  1:{lbl:'Valor en metros (m)',fn:v=>[r4(v/1000),'km']},
+  2:{lbl:'Valor en kilómetros (km)',fn:v=>[r4(v*1000),'m']},
+  3:{lbl:'Valor en km/h',fn:v=>[r4((v*1000)/3600),'m/s']},
+  4:{lbl:'Valor en m/s',fn:v=>[r4((v/1000)*3600),'km/h']},
+  5:{lbl:'Valor en horas (h)',fn:v=>[v*3600,'s']},
+  6:{lbl:'Valor en segundos (s)',fn:v=>[r4(v/3600),'h']},
+  7:{lbl:'Valor en horas (h)',fn:v=>[v*60,'min']},
+  8:{lbl:'Valor en minutos (min)',fn:v=>[r4(v/60),'h']},
+  9:{lbl:'Valor en minutos (min)',fn:v=>[v*60,'s']},
+  10:{lbl:'Valor en segundos (s)',fn:v=>[r4(v/60),'min']},
+  11:{lbl:'Valor en millas (mi)',fn:v=>[v*1609,'m']},
+  12:{lbl:'Valor en millas (mi)',fn:v=>[r2(v*1.609),'km']},
+  13:{lbl:'Valor en kilómetros (km)',fn:v=>[r2(v/1.609),'mi']},
+  14:{lbl:'Valor en metros (m)',fn:v=>[r4(v/1609),'mi']},
+  15:{lbl:'Valor en pies (ft)',fn:v=>[r2(v/3.281),'m']},
+  16:{lbl:'Valor en millas/h (mph)',fn:v=>[r2(v/2.237),'m/s']},
+  17:{lbl:'Valor en pies/s (ft/s)',fn:v=>[r2(v/3.281),'m/s']},
+  18:{lbl:'Valor en pies/s² (ft/s²)',fn:v=>[r4(v/3.2808398950131),'m/s²']},
+  19:{lbl:'Valor en m/s²',fn:v=>[r2(v*0.3048),'ft/s²']},
+  20:{lbl:'Valor en metros (m)',fn:v=>[r2(v*3.28084),'ft']},
+  21:{lbl:'Valor en millas/h (mph)',fn:v=>[r2(v*1.60934),'km/h']},
+  22:{lbl:'Valor en pies/s (ft/s)',fn:v=>[r2(v*1.09728),'km/h']},
+  23:{lbl:'Valor en km/h',fn:v=>[r2(v/1.60934),'mph']},
+  24:{lbl:'Valor en km/h',fn:v=>[r2(v*0.911344),'ft/s']},
+};
+
+function updateConvLabel(){
+  const t=parseInt(document.getElementById('c-tipo').value);
+  document.getElementById('c-label').textContent=convMap[t].lbl;
+  hide('c-res');hide('c-err');
+}
+function doConv(){
+  const t=parseInt(document.getElementById('c-tipo').value);
+  const v=parseFloat(document.getElementById('c-val').value);
+  if(isNaN(v)){showErr('c-err','Ingresa un valor numérico válido.');return;}
+  const[res,unit]=convMap[t].fn(v);
+  showRes('c-res','c-res-val',`${res} ${unit}`);
+}
+
+function switchPanel(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function mkField(id,lbl,units,uid,opt){
+  const tag=opt?`<span class="optional-tag">opcional</span>`:'';
+  return `<div style="margin-bottom:12px"><label>${lbl}${tag}</label><div class="row2"><input type="number" id="${id}" placeholder="${opt?'— dejar vacío':'Ej: 10'}" step="any"><select class="unit-sel" id="${uid}">${units.map(u=>`<option>${u}</option>`).join('')}</select></div></div>`;
+}
+
+const mruFormulas={
+  des:{f:'Δx = xf − xi',d:'desplazamiento = posición final − inicial'},
+  tiem:{f:'t = d / v',d:'tiempo = distancia / velocidad'},
+  vel:{f:'v = d / t',d:'velocidad = distancia / tiempo'},
+  dist:{f:'d = v × t',d:'distancia = velocidad × tiempo'},
+};
+
+function buildMRU(){
+  const c=document.getElementById('mru-calc').value;
+  const f=mruFormulas[c];
+  document.getElementById('mru-formula').textContent=f.f;
+  document.getElementById('mru-formula-desc').textContent=f.d;
+  let html='';
+  if(c==='des'){
+    html+=mkField('xi','Posición inicial',['m','km','mi','pies'],'xi-u',false);
+    html+=mkField('xf','Posición final',['m','km','mi','pies'],'xf-u',false);
+  }else if(c==='tiem'){
+    html+=mkField('d','Distancia',['m','km','mi','pies'],'d-u',false);
+    html+=mkField('v','Velocidad',['m/s','km/h','mi/h','pies/s'],'v-u',false);
+  }else if(c==='vel'){
+    html+=mkField('d','Distancia',['m','km','mi','pies'],'d-u',false);
+    html+=mkField('t','Tiempo',['s','h'],'t-u',false);
+  }else{
+    html+=mkField('v','Velocidad',['m/s','km/h','mi/h','pies/s'],'v-u',false);
+    html+=mkField('t','Tiempo',['s','h'],'t-u',false);
+  }
+  document.getElementById('mru-fields').innerHTML=html;
+  hide('mru-res');hide('mru-err');
+}
+
+function gv(id){const e=document.getElementById(id);if(!e)return null;const v=parseFloat(e.value);return isNaN(v)?null:v;}
+function gu(id){const e=document.getElementById(id);return e?e.value:'';}
+
+function doMRU(){
+  hide('mru-res');hide('mru-err');
+  const c=document.getElementById('mru-calc').value;
+  if(c==='des'){
+    const xi=gv('xi'),xf=gv('xf'),u=gu('xi-u');
+    if(xi===null||xf===null){showErr('mru-err','Ingresa ambas posiciones.');return;}
+    showRes('mru-res','mru-res-val',`${r4(xf-xi)} ${u}`);
+  }else if(c==='tiem'){
+    const d=gv('d'),v=gv('v'),uv=gu('v-u');
+    if(d===null||v===null){showErr('mru-err','Ingresa la distancia y la velocidad.');return;}
+    if(v===0){showErr('mru-err','Error: la velocidad no puede ser 0.');return;}
+    if(d<0){showErr('mru-err','Error: la distancia no puede ser negativa.');return;}
+    const ut=(uv==='m/s'||uv==='pies/s')?'s':'h';
+    showRes('mru-res','mru-res-val',`${r4(d/v)} ${ut}`);
+  }else if(c==='vel'){
+    const d=gv('d'),t=gv('t'),ud=gu('d-u');
+    if(d===null||t===null){showErr('mru-err','Ingresa la distancia y el tiempo.');return;}
+    if(t<0){showErr('mru-err','Error: el tiempo no puede ser negativo.');return;}
+    if(t===0){showErr('mru-err','Error: el tiempo no puede ser 0.');return;}
+    const uv=ud==='m'?'m/s':ud==='km'?'km/h':ud==='mi'?'mi/h':'pies/s';
+    showRes('mru-res','mru-res-val',`${r4(d/t)} ${uv}`);
+  }else{
+    const v=gv('v'),t=gv('t'),uv=gu('v-u');
+    if(v===null||t===null){showErr('mru-err','Ingresa la velocidad y el tiempo.');return;}
+    if(t<0){showErr('mru-err','Error: el tiempo no puede ser negativo.');return;}
+    const ud=uv==='m/s'?'m':uv==='km/h'?'km':uv==='mi/h'?'mi':'pies';
+    showRes('mru-res','mru-res-val',`${r4(v*t)} ${ud}`);
+  }
+}
+
+const mruvFormulas={
+  dist:{f:'d = vi·t + ½·a·t²',d:'distancia con velocidad inicial y aceleración'},
+  tiem:{f:'t = (vf − vi) / a',d:'tiempo con velocidades y aceleración'},
+  vf:{f:'vf = vi + a·t',d:'velocidad final con inicial, aceleración y tiempo'},
+  vi:{f:'vi = vf − a·t',d:'velocidad inicial con final, aceleración y tiempo'},
+  acel:{f:'a = (vf² − vi²) / 2d',d:'aceleración con velocidades y distancia'},
+};
+
+function buildMRUV(){
+  const c=document.getElementById('mruv-calc').value;
+  const f=mruvFormulas[c];
+  document.getElementById('mruv-formula').textContent=f.f;
+  document.getElementById('mruv-formula-desc').textContent=f.d;
+  const vu=['m/s','km/h','mi/h','pies/s'],au=['m/s²','pies/s²'],du=['m','km','mi','pies'],tu=['s','h'];
+  const fields={
+    dist:[['vi','Vel. inicial',vu,'vi-u'],['vf','Vel. final',vu,'vf-u'],['a','Aceleración',au,'a-u'],['t','Tiempo',tu,'t-u']],
+    tiem:[['vi','Vel. inicial',vu,'vi-u'],['vf','Vel. final',vu,'vf-u'],['a','Aceleración',au,'a-u'],['d','Distancia',du,'d-u']],
+    vf:[['vi','Vel. inicial',vu,'vi-u'],['a','Aceleración',au,'a-u'],['t','Tiempo',tu,'t-u'],['d','Distancia',du,'d-u']],
+    vi:[['vf','Vel. final',vu,'vf-u'],['a','Aceleración',au,'a-u'],['t','Tiempo',tu,'t-u'],['d','Distancia',du,'d-u']],
+    acel:[['vi','Vel. inicial',vu,'vi-u'],['vf','Vel. final',vu,'vf-u'],['t','Tiempo',tu,'t-u'],['d','Distancia',du,'d-u']],
+  };
+  let html=`<p style="font-size:11px;color:#4A3570;margin-bottom:12px;">Rellena los datos disponibles. Deja vacío lo que no tengas.</p>`;
+  fields[c].forEach(([id,lbl,units,uid])=>{html+=mkField(id,lbl,units,uid,true);});
+  document.getElementById('mruv-fields').innerHTML=html;
+  hide('mruv-res');hide('mruv-err');
+}
+
+function doMRUV(){
+  hide('mruv-res');hide('mruv-err');
+  const c=document.getElementById('mruv-calc').value;
+  const vi=gv('vi'),vf=gv('vf'),a=gv('a'),t=gv('t'),d=gv('d');
+
+  if(t!==null&&t<0){showErr('mruv-err','Error: el tiempo no puede ser negativo.');return;}
+  if(d!==null&&c!=='acel'&&d<0){showErr('mruv-err','Error: la distancia no puede ser negativa.');return;}
+
+  const uv=gu('vi-u')||gu('vf-u')||'m/s';
+  const ud=uv==='m/s'?'m':uv==='km/h'?'km':uv==='mi/h'?'mi':'pies';
+  const ua=uv==='m/s'?'m/s²':uv==='km/h'?'km/h²':uv==='mi/h'?'mi/h²':'pies/s²';
+  const ut=(uv==='m/s'||uv==='pies/s')?'s':'h';
+
+  if(c==='dist'){
+    let res=null;
+    if(vi!==null&&vf!==null&&t!==null)res=((vi+vf)/2)*t;
+    else if(vi!==null&&a!==null&&t!==null)res=vi*t+0.5*a*t*t;
+    else if(vf!==null&&a!==null&&t!==null)res=vf*t-0.5*a*t*t;
+    else if(vi!==null&&vf!==null&&a!==null&&a!==0)res=(vf*vf-vi*vi)/(2*a);
+    else{showErr('mruv-err','Necesitas al menos 3 valores para calcular la distancia.');return;}
+    showRes('mruv-res','mruv-res-val',`${r4(res)} ${ud}`);
+  }else if(c==='tiem'){
+    let res=null;
+    if(vi!==null&&vf!==null&&a!==null&&a!==0)res=(vf-vi)/a;
+    else if(vi!==null&&vf!==null&&d!==null)res=(2*d)/(vi+vf);
+    else{showErr('mruv-err','Ingresa vi, vf y a — o vi, vf y d.');return;}
+    if(res<0){showErr('mruv-err','Error: el tiempo resultante no puede ser negativo.');return;}
+    showRes('mruv-res','mruv-res-val',`${r4(res)} ${ut}`);
+  }else if(c==='vf'){
+    let res=null;
+    if(vi!==null&&a!==null&&t!==null)res=vi+a*t;
+    else if(vi!==null&&a!==null&&d!==null)res=Math.sqrt(Math.max(0,vi*vi+2*a*d));
+    else if(vi!==null&&d!==null&&t!==null&&t!==0)res=(2*d/t)-vi;
+    else{showErr('mruv-err','Necesitas vi + (a y t), o vi + (a y d), o vi + (d y t).');return;}
+    showRes('mruv-res','mruv-res-val',`${r4(res)} ${uv}`);
+  }else if(c==='vi'){
+    let res=null;
+    if(vf!==null&&a!==null&&t!==null)res=vf-a*t;
+    else if(vf!==null&&a!==null&&d!==null)res=Math.sqrt(Math.max(0,vf*vf-2*a*d));
+    else if(vf!==null&&d!==null&&t!==null&&t!==0)res=(2*d/t)-vf;
+    else if(d!==null&&a!==null&&t!==null&&t!==0)res=(d-0.5*a*t*t)/t;
+    else{showErr('mruv-err','Ingresa suficientes datos para calcular vi.');return;}
+    showRes('mruv-res','mruv-res-val',`${r4(res)} ${uv}`);
+  }else{
+    let res=null;
+    if(vi!==null&&vf!==null&&t!==null&&t!==0)res=(vf-vi)/t;
+    else if(vi!==null&&d!==null&&t!==null&&t!==0)res=2*(d-vi*t)/(t*t);
+    else if(vi!==null&&vf!==null&&d!==null&&d!==0)res=(vf*vf-vi*vi)/(2*d);
+    else if(vf!==null&&d!==null&&d!==0)res=(vf*vf)/(2*d);
+    else{showErr('mruv-err','Ingresa suficientes datos para calcular la aceleración.');return;}
+    showRes('mruv-res','mruv-res-val',`${r4(res)} ${ua}`);
+  }
+}
+
+function showRes(boxId,valId,txt){
+  document.getElementById(valId).textContent=txt;
+  document.getElementById(boxId).style.display='block';
+}
+function showErr(id,msg){
+  const e=document.getElementById(id);e.textContent=msg;e.style.display='block';
+}
+function hide(id){const e=document.getElementById(id);if(e)e.style.display='none';}
+
+buildMRU();
+buildMRUV();
+</script>
+</body>
+</html>
